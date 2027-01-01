@@ -4,8 +4,15 @@ Sorteringsråden följer Sörabs sorteringsguide (sorab.se/sorteringsguiden), l�
 Korkar: Sörab "Frågor och svar" och "Nu ska plastkorkarna sitta fast", samt sopor.nu 2024-05-03.
 Att det finns ett kärl för tidningar och returpapper står i föreningens trivselregler, april 2026.
 """
+from datetime import date
+
 # Vem som tömmer förpackningskärlen, enligt föreningens brev i september 2026. NÅS tar över under våren 2027 (seom.se).
 COLLECTOR = "Verdis"
+
+# Möjliga nästa dagar innan schemat är bekräftat: v. 53 och v. 1 är båda ojämna, så det är antingen veckan efter
+# eller 14 dagar efter. Visas till och med den första dagen. Ta bort när rule är satt.
+MAYBE_TUE = (date(2027, 1, 5), date(2027, 1, 12))
+MAYBE_WED = (date(2027, 1, 6), date(2027, 1, 13))
 
 # rule är None tills vi har ett bekräftat datum. Då visas texten i "usual" i stället för ett datum.
 # Bekräftat datum läggs in så här: {"type": "interval", "anchor": date(2027, 1, 12), "days": 14}
@@ -15,7 +22,7 @@ NEWS = "Tidningskärlet mellan kvarter 4 och 5, eller Norrvikens station"
 BINS = [
     {
         "id": "plast", "name": "Plast", "full_name": "Plastförpackningar",
-        "rule": None, "usual": "varannan tisdag",
+        "rule": None, "usual": "varannan tisdag", "maybe": MAYBE_TUE,
         "tip": "Både mjuk och hård plast går bra, så länge det är en förpackning.",
         "yes": ["Plastpåsar, chipspåsar och plastfolie", "Flaskor och burkar, till exempel schampo och diskmedel",
                 "Tråg för kött och fisk", "Små hinkar, till exempel för sylt", "Små bitar frigolit"],
@@ -26,7 +33,7 @@ BINS = [
     },
     {
         "id": "metall", "name": "Metall", "full_name": "Metallförpackningar",
-        "rule": None, "usual": "varannan tisdag",
+        "rule": None, "usual": "varannan tisdag", "maybe": MAYBE_TUE,
         "tip": "Burkar, tuber och lock. Även små saker som kapsyler.",
         "yes": ["Konservburkar", "Kapsyler och metallock", "Tuber, till exempel kaviar", "Aluminiumformar som maten köptes i"],
         "no": [("Stekpannor, bestick och verktyg", "Återvinningscentral eller mobila återvinningen"),
@@ -37,7 +44,7 @@ BINS = [
     },
     {
         "id": "fargat-glas", "name": "Färgat glas", "full_name": "Färgade glasförpackningar",
-        "rule": None, "usual": "varannan onsdag",
+        "rule": None, "usual": "varannan onsdag", "maybe": MAYBE_WED,
         "tip": "Gröna, bruna och andra färgade flaskor och burkar.",
         "yes": ["Vinflaskor av färgat glas", "Färgade flaskor för olja och vinäger", "Färgade glasburkar"],
         "no": [("Dricksglas, porslin och keramik", "Återvinningscentral eller mobila återvinningen"),
@@ -46,7 +53,7 @@ BINS = [
     },
     {
         "id": "ofargat-glas", "name": "Ofärgat glas", "full_name": "Ofärgade glasförpackningar",
-        "rule": None, "usual": "varannan onsdag",
+        "rule": None, "usual": "varannan onsdag", "maybe": MAYBE_WED,
         "tip": "Flaskor och burkar av glas utan färg.",
         "yes": ["Syltburkar och såsburkar", "Barnmatsburkar", "Flaskor av ofärgat glas"],
         "no": [("Dricksglas, porslin och keramik", "Återvinningscentral eller mobila återvinningen"),
@@ -180,3 +187,5 @@ LINKS = {
     "guide": "https://www.sorab.se/sorteringsguiden/",
     "sopor": "https://www.sopor.nu/",
 }
+from datetime import date
+

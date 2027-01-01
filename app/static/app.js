@@ -92,7 +92,6 @@ openTarget();
 
 // Kvarteret byts direkt när man väljer. Utan JavaScript finns knappen Visa.
 const pick = document.getElementById("kvarter");
-document.getElementById("pickbtn").hidden = true;
 pick.addEventListener("change", async () => {
   try {
     const res = await fetch(`/?kvarter=${pick.value}`, { cache: "no-store" });

@@ -278,6 +278,21 @@ class Web(unittest.TestCase):
         self.vote("plats", "3-plast", "c")
         self.assertNotIn("säger fullt", get("c"))
 
+    def test_possible_days_are_shown_until_the_first_has_passed(self):
+        row = lambda name: self.req("/")[1].split(f'id="row-{name}"')[1].split("</summary>")[0]
+        self.now = at(2027, 1, 5, 20)
+        self.assertIn("Töms 5 eller 12 jan<", row("plast"))
+        self.assertIn("Töms 6 eller 13 jan<", row("fargat-glas"))
+        self.assertNotIn(" eller ", row("papper"))
+        self.now = at(2027, 1, 6, 0)
+        self.assertNotIn(" eller ", row("plast"))
+        self.assertIn("Töms 6 eller 13 jan<", row("fargat-glas"))
+        with mock.patch.dict(BIN_BY_ID["fargat-glas"], rule={"type": "odd_weeks", "weekday": 2}):
+            self.assertNotIn(" eller ", row("fargat-glas"))
+
+    def test_show_button_only_exists_without_javascript(self):
+        self.assertRegex(self.req("/")[1], r"<noscript><button[^>]*>Visa</button></noscript>")
+
     def test_ids_are_unique(self):
         self.vote("fullt", "5-fargat-glas", "a")
         for q in range(11):

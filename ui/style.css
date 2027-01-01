@@ -104,7 +104,7 @@ main > section > h2 { color: var(--on-page); margin-bottom: .6rem; }
 .bin h3 { font-size: 1.1rem; white-space: nowrap; display: flex; align-items: center; gap: .15rem; }
 .bin h3 .lucide { width: 1.2rem; height: 1.2rem; transition: rotate .15s; }
 .bin > details[open] h3 .lucide { rotate: 180deg; }
-.bin .row { line-height: 1.2; } .day .where { color: var(--muted-foreground); } .where, .usual { font-size: .8rem; }
+.bin .row { line-height: 1.2; } .maybe { color: var(--card-foreground); font-size: .8rem; font-weight: 700; } .day .where { color: var(--muted-foreground); } .where, .usual { font-size: .8rem; }
 .day { color: var(--card-foreground); font-size: .9rem; } .date { color: var(--card-foreground); font-size: 1rem; font-weight: 600; white-space: nowrap; }
 .bin .row:has(.date) { line-height: 1.12; } .accordion.bin:has(.date) > details > summary { padding-block: .1rem; }
 .bin .icon { width: 2.6rem; height: 2.6rem; }

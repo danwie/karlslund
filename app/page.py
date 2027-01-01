@@ -73,8 +73,20 @@ def row(b, marks, now, quarter):
     where = f'<span class="where">{cap(qlist([home] if home else qs))}</span>' if quarter else ""
     usual = e(cap(b["usual"]))
     if not nxt:
+        days = maybe(b, now.date())
+        if days:
+            return f'<span class="maybe">Töms {days}</span><span class="usual">{usual}</span>{where}'
         return f'<span class="day">Töms {e(b["usual"])}{" · " + where if where else ""}</span>'
     return f'<span class="date"><span class="vh">Töms </span>{e(cap(short_date(nxt[0], now.date())))}</span><span class="usual">{usual}</span>{where}'
+
+
+def maybe(b, today):
+    """"5 eller 12 jan" medan schemat är obekräftat. När den första dagen har passerat vet vi inte längre, och då visas inget."""
+    days = b.get("maybe")
+    if b["rule"] or not days or today > days[0]:
+        return ""
+    first = f"{days[0].day}" if days[0].month == days[1].month else f"{days[0].day} {MONTHS[days[0].month - 1][:3]}"
+    return f"{first} eller {days[1].day} {MONTHS[days[1].month - 1][:3]}"
 
 
 def short_date(d, today):
@@ -209,7 +221,9 @@ def status(b, marks, now, quarter):
         nxt, after = next_pickups(b["rule"], now, 2)
         out += f"<p>Töms {relative(nxt, now.date())} av {COLLECTOR}. Därefter {e(fmt_date(after, now.date()))}.</p>"
     else:
-        out += f"<p>Töms {b['usual']} av {COLLECTOR}. Vi har inget bekräftat datum för nästa tömning.</p>"
+        days = maybe(b, now.date())
+        unsure = f"Nästa tömning är troligen {days}. Vi väntar på besked om vilken dag som gäller." if days else "Vi har inget bekräftat datum för nästa tömning."
+        out += f"<p>Töms {b['usual']} av {COLLECTOR}. {unsure}</p>"
     if quarter and not home:
         out += "<p>Ditt kvarter har inget eget kärl för det här. Gå till det närmaste.</p>"
     if not home:
@@ -349,7 +363,7 @@ def render(store, now, notice="", quarter=None, voter=""):
 <div class="answers"><button class="btn" type="button" id="ask-yes"></button><button class="btn" data-variant="outline" type="button" id="ask-no">Avbryt</button></div></dialog>
 <main id="innehall" tabindex="-1">
 <section aria-labelledby="h-karl"><h2 id="h-karl" class="vh">Våra kärl</h2>
-<form class="pick" method="get" action="/"><label for="kvarter" class="vh">Mitt kvarter</label><select class="select" id="kvarter" name="kvarter">{options}</select><button class="btn" data-variant="outline" type="submit" id="pickbtn">Visa</button></form>
+<form class="pick" method="get" action="/"><label for="kvarter" class="vh">Mitt kvarter</label><select class="select" id="kvarter" name="kvarter">{options}</select><noscript><button class="btn" data-variant="outline" type="submit">Visa</button></noscript></form>
 <ul class="card list">{cards}</ul>
 <p class="who">Ledigt betyder att ingen har markerat kärlet som fullt.</p>
 <p class="who">Kärlen töms av <strong>{COLLECTOR}</strong>, på uppdrag av föreningen. Mat- och restavfall sköts av SEOM.</p></section>
