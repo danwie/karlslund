@@ -1,0 +1,14 @@
+{
+  "name": "karlslund-ui",
+  "private": true,
+  "description": "Bygger app/static/style.css. Behövs bara när utseendet ändras, inte när sidan körs.",
+  "scripts": {
+    "build": "tailwindcss -i style.css -o ../app/static/style.css --minify && purgecss --css ../app/static/style.css --content \"../app/*.py\" \"../app/static/*.js\" --output ../app/static/style.css --safelist k1 k2 k3 k4 k5 k6 k7 k8 k9 k10"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "basecoat-css": "1.5.3",
+    "purgecss": "9.1.0",
+    "tailwindcss": "4.3.5"
+  }
+}

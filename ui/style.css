@@ -1,0 +1,191 @@
+/* Källan till app/static/style.css. Bygg med: cd ui && npm ci && npm run build
+   Komponenterna (card, btn, accordion, select, input) kommer från Basecoat. Här ligger färger, stor text och kärlraderna. */
+@import "tailwindcss" source(none);
+@source "../app/page.py";
+@import "./node_modules/basecoat-css/dist/base/base.css";
+@import "./node_modules/basecoat-css/dist/components/accordion.css";
+@import "./node_modules/basecoat-css/dist/components/button.css";
+@import "./node_modules/basecoat-css/dist/components/card.css";
+@import "./node_modules/basecoat-css/dist/components/input.css";
+@import "./node_modules/basecoat-css/dist/components/native-select.css";
+@import "./node_modules/basecoat-css/dist/styles/vega.css";
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+/* Färgerna är Radix Colors (radix-ui.com/colors), ett färgsystem med provad läsbarhet:
+   grass = bakgrund, länkar och knappar. olive = text och linjer. red = gröns komplementfärg, bara för "fullt" och "nej". */
+:root {
+  color-scheme: light dark;
+  --radius: .7rem;
+  --card: #fff; --background: #fff; --foreground: #1d211c; --card-foreground: #1d211c;
+  --muted: #f5fbf5; --muted-foreground: #60655f; --secondary: #e9f6e9; --secondary-foreground: #203c25; --accent: #e9f6e9; --accent-foreground: #203c25;
+  --primary: #2a7e3b; --primary-foreground: #fff; --destructive: #ce2c31; --border: #dfe2df; --input: #7f847d; --ring: #203c25;
+  --yes: #2a7e3b; --page: #c9e8ca; --on-page: #203c25; --head: #203c25;
+  --sky: #e3f1f8; --sun: #ffdc7a; --far: #b2ddb5; --grass: #c9e8ca; --grass2: #94ce9a; --tree: #2a7e3b; --hedge: #3e9b4f; --trunk: #6b5140;
+  --wall: #8f3a2c; --board: #7b3024; --roof: #1d211c; --frame: #fff; --glass: #40525c; --path: #eee8da; --flower: #fff;
+  /* Avfall Sveriges färgkoder. Ändra inte. */
+  --plast: #961e82; --metall: #5a6e78; --fargat-glas: #1daf8e; --ofargat-glas: #1daf8e; --papper: #bea064;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --card: #181917; --background: #181917; --foreground: #eceeec; --card-foreground: #eceeec;
+    --muted: #212220; --muted-foreground: #afb5ad; --secondary: #1d3a24; --secondary-foreground: #c2f0c2; --accent: #1d3a24; --accent-foreground: #c2f0c2;
+    --primary: #71d083; --primary-foreground: #0e1511; --destructive: #ff9592; --border: #383a36; --input: #767d74; --ring: #71d083;
+    --yes: #71d083; --page: #1b2a1e; --on-page: #c2f0c2; --head: #0e1511;
+    --sky: #14202c; --sun: #f1ecd0; --far: #1d3a24; --grass: #1b2a1e; --grass2: #25482d; --tree: #2d5736; --hedge: #366740; --trunk: #3a2c22;
+    --wall: #6a2a20; --board: #552019; --roof: #0b0b0b; --frame: #e9e4d8; --glass: #ffd98a; --path: #5d5a50; --flower: #b9b48a;
+  }
+}
+
+@layer base {
+  html { font-size: 125%; scroll-padding-top: 5.5rem; -webkit-text-size-adjust: 100%; }
+  body { background: var(--page); font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-wrap: break-word; }
+  h1, h2, h3, h4 { font-weight: 700; line-height: 1.2; letter-spacing: -.012em; }
+  /* Textstorlekar: 30 sidrubrik i spelet, 28 avsnitt, 22 rad, 20 löptext, 18 stödtext, 16 detaljer. */
+  h1, h2, h3 { text-wrap: balance; }
+  h2 { font-size: 1.4rem; }
+  h3 { font-size: 1.1rem; }
+  h4 { font-size: 1rem; margin: 1.1rem 0 .2rem; }
+  a, button, summary { touch-action: manipulation; }
+  a { color: var(--primary); text-decoration: underline; text-underline-offset: .18em; }
+  label { font-weight: 600; display: block; margin: 1rem 0 .3rem; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+}
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: -99rem; background: var(--card); z-index: 9; padding: .6rem 1rem; }
+.skip:focus { left: .5rem; top: .5rem; }
+.small { font-size: .8rem; color: var(--muted-foreground); margin-top: .8rem; }
+.nowrap { white-space: nowrap; }
+.lucide { flex: none; width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Sidhuvudet följer med. På låga skärmar (liggande mobil, kraftig zoom) gör det inte det. */
+.top { position: sticky; top: 0; z-index: 4; background: var(--head); color: #fff; padding: .5rem 0 .45rem; }
+.top > div, main > section, .play main, footer { width: min(100% - 1.6rem, 42rem); margin-inline: auto; }
+.top h1 { font-size: clamp(1.25rem, 6vw, 1.6rem); }
+.top a { color: #fff; font-size: .9rem; display: inline-block; padding: .1rem 0; }
+.top :focus-visible { outline-color: #fff; }
+@media (max-height: 30rem) { .top { position: static; } html { scroll-padding-top: 0; } }
+.scene { display: block; width: 100%; height: 4.7rem; }
+main { outline: none; }
+main > section { padding-top: 1.6rem; }
+main > section:first-child { padding-top: 0; margin-top: -1.6rem; position: relative; }
+main > section > h2 { color: var(--on-page); margin-bottom: .6rem; }
+.pick { display: flex; gap: .5rem; margin-bottom: .5rem; width: fit-content; }
+.pick .select { background-image: var(--chevron-down-icon); }
+.pick .select, .pick .btn { background-color: var(--card); height: 2.4rem; font-size: 1rem; font-weight: 600; }
+
+/* En lista i ett kort: raderna skiljs åt med en tunn linje. */
+.list { padding: 0; gap: 0; font-size: 1rem; }
+.list > * + * { border-top: 1px solid var(--border); }
+.accordion > details { border-bottom: 0; }
+.accordion > details > summary { align-items: center; gap: .8rem; padding: .75rem 1rem; font-size: 1rem; border-radius: 0; }
+.accordion > details > summary::-webkit-details-marker { display: none; }
+.accordion > details > summary:hover, a.link-row:hover { background: var(--muted); text-decoration: none; }
+.accordion > details > summary:focus-visible, a.link-row:focus-visible { outline-offset: -4px; box-shadow: none; }
+.accordion > details > summary > .lucide:last-child { width: 1.3rem; height: 1.3rem; }
+.accordion > details > .inside { padding: .2rem 1rem 1.1rem; font-size: 1rem; }
+.help > * > .lucide:first-child, .help summary > .lucide:first-child { color: var(--primary); }
+.text { flex: 1; min-width: 0; }
+.row { display: flex; flex-direction: column; color: var(--muted-foreground); font-size: .9rem; font-weight: 400; line-height: 1.35; }
+.link-row { display: flex; align-items: center; gap: .8rem; padding: .75rem 1rem; color: inherit; text-decoration: none; }
+.link-row strong { display: block; font-size: 1.1rem; line-height: 1.2; letter-spacing: -.012em; }
+.go { color: var(--primary); font-size: .9rem; text-decoration: underline; text-underline-offset: .18em; }
+.link-row > .lucide:last-child { width: 1.3rem; height: 1.3rem; color: var(--primary); }
+
+/* Kärlen. Radhöjden är avpassad så att alla fem får plats på en mobilskärm. */
+.icon { display: block; flex: none; border-radius: .4rem; }
+.bin { position: relative; scroll-margin-top: 1rem; }
+.accordion.bin > details > summary { padding: .2rem 6.1rem .2rem .6rem; gap: .6rem; min-height: 4rem; }
+.accordion.bin:has(> .act:empty) > details > summary { padding-right: .6rem; }
+.bin h3 { font-size: 1.1rem; white-space: nowrap; display: flex; align-items: center; gap: .15rem; }
+.bin h3 .lucide { width: 1.1rem; height: 1.1rem; color: var(--muted-foreground); transition: rotate .15s; }
+.bin > details[open] h3 .lucide { rotate: 180deg; }
+.bin .row { line-height: 1.2; } .where, .usual { font-size: .8rem; }
+.day { color: var(--card-foreground); font-size: .9rem; } .date { color: var(--card-foreground); font-size: 1rem; font-weight: 600; white-space: nowrap; }
+.bin .row:has(.date) { line-height: 1.12; } .accordion.bin:has(.date) > details > summary { padding-block: .1rem; }
+.bin .icon { width: 2.6rem; height: 2.6rem; }
+.note { background: var(--secondary); color: var(--secondary-foreground); } .said { font-size: .9rem; line-height: 1.35; } .note .said { padding: .5rem .7rem; }
+.space { display: flex; align-items: center; justify-content: space-between; gap: .3rem .7rem; font-size: .9rem; } .note .space { padding: .35rem .5rem .35rem .7rem; } .space .btn { padding-inline: .6rem; background: var(--card); }
+.count { color: var(--destructive); font-weight: 700; white-space: nowrap; } .space + .said { padding-top: 0 !important; }
+.places .space, .places .said { flex-basis: 100%; }
+.bin > .act { position: absolute; top: .35rem; right: .5rem; width: 5.5rem; }
+.act .btn { width: 100%; }
+.btn { text-decoration: none; font-size: .9rem; font-weight: 600; transition-property: color, background-color, border-color; }
+.btn:not([data-size]) { height: auto; min-height: 2.6rem; padding: .4rem 1rem; white-space: normal; text-align: center; }
+.btn[data-size="sm"] { height: 2.3rem; padding-inline: .3rem; font-size: .9rem; }
+.btn[data-variant="outline"] { border-color: var(--input); color: var(--primary); }
+.btn[aria-disabled] { opacity: .6; }
+.votes { font-size: .85rem; font-weight: 700; line-height: 1.3; text-align: center; color: var(--destructive); }
+.vote { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; }
+.places { margin: .6rem 0 1rem; }
+.places li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; border-top: 1px solid var(--border); padding: .6rem 0; }
+.others { margin: .5rem 0 1rem; } .others > summary { display: flex; align-items: center; gap: .3rem; list-style: none; cursor: pointer; padding: .55rem 0; font-size: .9rem; font-weight: 600; }
+.others > summary::-webkit-details-marker { display: none; } .others[open] > summary .lucide { rotate: 180deg; }
+.inside p + p { margin-top: .5rem; }
+h4.yes, h4.no { display: flex; align-items: center; gap: .4rem; } h4.yes .lucide { color: var(--yes); } h4.no .lucide { color: var(--destructive); }
+ul.yes li, ul.no li { position: relative; padding: .2rem 0 .2rem 1.6rem; }
+ul.yes li::before { content: "✓" / ""; color: var(--yes); } ul.no li::before { content: "✕" / ""; color: var(--destructive); }
+ul.yes li::before, ul.no li::before { position: absolute; left: .1rem; font-weight: 800; }
+.to { display: block; color: var(--muted-foreground); font-size: .9rem; } .to::before { content: "→ " / ""; }
+.how { margin-top: .8rem; }
+.input.input { height: 2.6rem; font-size: 1rem; background-color: var(--card); }
+.input::placeholder { color: var(--muted-foreground); opacity: 1; }
+#hits { min-height: 1.5em; margin-top: .4rem; }
+.items li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .1rem 1rem; padding: .6rem 0; border-top: 1px solid var(--border); }
+.chip { padding: .25rem 0; } .chip, .items strong { font-size: .9rem; font-weight: 600; } .items strong { color: var(--muted-foreground); }
+.steps li { padding-top: .8rem; } .dates li { padding: .15rem 0; }
+.num { list-style: decimal; padding-left: 1.5rem; font-size: .9rem; } .num li { padding: .15rem 0; }
+.url { font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--muted); padding: .6rem .8rem; border-radius: .5rem; margin: .3rem 0 .7rem; overflow-wrap: anywhere; user-select: all; }
+#msg:not(:empty) { position: fixed; bottom: 1rem; left: .8rem; right: .8rem; z-index: 5; width: fit-content; max-width: 30rem; margin-inline: auto; background: var(--card); color: var(--card-foreground); border: 1px solid var(--input); box-shadow: 0 8px 24px #0004; padding: .8rem 1.1rem; border-radius: var(--radius); font-weight: 600; }
+footer h2 { font-size: 1rem; }
+footer { margin-top: 2.4rem; padding: 1.2rem 0 2.5rem; border-top: 1px solid color-mix(in srgb, var(--on-page) 30%, transparent); color: var(--on-page); font-size: .9rem; display: grid; gap: .4rem; }
+
+@media (max-width: 374px) {
+  .accordion.bin > details > summary { padding-inline: .5rem 5.6rem; gap: .45rem; }
+  .bin .icon { width: 2.1rem; height: 2.1rem; }
+  .bin > .act { right: .4rem; width: 5.1rem; } .act .btn[data-size="sm"] { padding-inline: .1rem; font-size: .85rem; } .act .votes { font-size: .85rem; }
+}
+
+/* Kartan: 5 kolumner kvarter och en smal för Vibyvägen. */
+.map, .map ul { display: grid; grid-template-columns: 1.3rem repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(4.4rem, auto)) 1.5rem; gap: .2rem; }
+.map { margin: .8rem -.5rem; } .map ul { grid-area: 1 / 1 / -1 / -1; grid-template-columns: subgrid; grid-template-rows: subgrid; }
+.map li { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; } .map a { display: flex; flex-direction: column; align-items: center; padding: .25rem .1rem; border: 1px solid var(--input); border-radius: .4rem; background: var(--card); color: inherit; text-decoration: none; line-height: 1.15; }
+.map a:hover { background: var(--secondary); } .map a[aria-current] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+.map strong { font-size: 1.1rem; } .nr { font-size: clamp(.62rem, 3.7vw, .8rem); white-space: nowrap; letter-spacing: -.03em; }
+.symbols { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: .2rem; } .symbols img { width: .85rem; height: .85rem; border-radius: 2px; }
+.road { display: grid; place-items: center; background: var(--muted); color: var(--muted-foreground); border-radius: .3rem; font-size: .8rem; }
+.viby { grid-area: 1 / 1 / 5 / 2; writing-mode: vertical-rl; } .rv { grid-area: 2 / 2 / 3 / 5; align-self: start; height: 1.5rem; } .kv { grid-area: 5 / 4 / 6 / 7; }
+.k1 { grid-area: 1 / 2; } .k2 { grid-area: 1 / 3; } .k3 { grid-area: 1 / 4; } .k4 { grid-area: 1 / 5; } .k5 { grid-area: 1 / 6; }
+.k10 { grid-area: 2 / 5 / 4 / 6; } .k6 { grid-area: 2 / 6; } .k7 { grid-area: 3 / 6; } .k9 { grid-area: 4 / 5; } .k8 { grid-area: 4 / 6; }
+
+/* Sorteringsspelet */
+.play main { margin-block: .8rem 2rem; }
+.panel { padding: 1.1rem 1rem; font-size: 1rem; gap: 0; } .panel > div { padding: 0; }
+.panel h2 { font-size: clamp(1.5rem, 7vw, 2rem); outline: none; }
+#count { color: var(--muted-foreground); font-size: .9rem; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .7rem; }
+.choices .btn.btn { flex-direction: column; gap: .35rem; min-height: 6rem; padding: .5rem .3rem; line-height: 1.15; font-size: 1rem; color: var(--card-foreground); }
+.choices .icon, #right .icon { width: 3.2rem; height: 3.2rem; }
+.none { display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: .4rem; background: var(--destructive); color: var(--card); flex: none; }
+.none .lucide.lucide { width: 2.2rem; height: 2.2rem; stroke-width: 3; }
+#right { display: flex; align-items: center; gap: .8rem; margin: .8rem 0; font-size: 1.1rem; }
+#answer.ok h2 { color: var(--yes); } #answer.miss h2 { color: var(--destructive); }
+#go, #again { margin: 1rem 0 .3rem; width: 100%; } #missed li { padding: .4rem 0; border-top: 1px solid var(--border); }
+@media (min-width: 40rem) { .choices { grid-template-columns: repeat(3, 1fr); } }
+
+.plast { --c: var(--plast); } .metall { --c: var(--metall); } .fargat-glas { --c: var(--fargat-glas); } .ofargat-glas { --c: var(--ofargat-glas); } .papper { --c: var(--papper); }
+.s-sky { fill: var(--sky); } .s-sun { fill: var(--sun); } .s-far { fill: var(--far); }
+.s-grass { fill: var(--grass); } .s-grass2 { fill: var(--grass2); } .s-path { fill: var(--path); }
+.s-tree { fill: var(--tree); } .s-trunk { fill: var(--trunk); } .s-hedge { fill: var(--hedge); } .s-flower { fill: var(--flower); }
+.s-wall { fill: var(--wall); } .s-board { stroke: var(--board); stroke-width: 1.5; fill: none; } .s-roof { fill: var(--roof); }
+.s-frame { fill: var(--frame); } .s-glass { fill: var(--glass); }
+.s-bin { fill: var(--c); stroke: #00000055; stroke-width: 1; } .s-wheel { fill: #1b1b1b; }
+@media (min-width: 48rem) {
+  .bin .row { flex-flow: row wrap; column-gap: .6rem; align-items: baseline; } .bin .date, .bin .day { flex-basis: 100%; }
+  .top > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+  .top { padding-block: .35rem; }
+  .scene { height: 10rem; } main > section:first-child { margin-top: -2.7rem; }
+}
+@media print { form, #searchbox, .skip { display: none; } }
+@media (display-mode: standalone) { #app { display: none; } }
+@media (max-width: 340px) { .nr { white-space: normal; text-align: center; font-size: .7rem; } }
