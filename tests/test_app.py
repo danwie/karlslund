@@ -173,16 +173,21 @@ class Web(unittest.TestCase):
     def test_full_only_counts_for_own_quarter(self):
         self.vote("fullt", "1-papper", "a")
         act = lambda q: self.req("/", Cookie=f"kvarter={q}")[1].split('id="act-papper"')[1].split("</div>")[0]
-        self.assertIn("1 säger fullt", act(2))
-        self.assertNotIn("fullt</p>", act(9))
+        self.assertIn("Fullt</p>", act(2))
+        self.assertIn("Håller med", act(2))
+        self.assertIn("Ledigt</p>", act(9))
+        self.assertIn("Markera fullt", act(9))
         self.assertNotIn("<form", act(0))  # utan valt kvarter kan man inte markera allt på en gång
         self.assertIn('action="/fullt/9-papper"', self.req("/", Cookie="kvarter=0")[1])  # finns när raden öppnas
 
     def test_only_a_summary_without_chosen_quarter(self):
         part = lambda name, q, who="": self.req("/", Cookie=f"kvarter={q}; rost={who * 32}")[1].split(f'id="{name}-fargat-glas"')[1].split("</li>" if name == "note" else "</summary>")[0]
-        self.assertNotIn("kärl fulla", part("row", 0))
+        act = lambda q: self.req("/", Cookie=f"kvarter={q}")[1].split('id="act-fargat-glas"')[1].split("</div>")[0]
+        self.assertIn("Alla lediga</p>", act(0))
         self.vote("fullt", "5-fargat-glas", "a")
-        self.assertIn(f"1 av {len(quarters_with('fargat-glas'))} kärl fulla", part("row", 0))
+        for q in (0, 3):  # inget kvarter valt, eller ett kvarter utan eget kärl
+            self.assertIn(f"1 av {len(quarters_with('fargat-glas'))} fulla</p>", act(q))
+            self.assertNotIn("<form", act(q))
         self.assertNotIn("<form", part("note", 0))
         self.assertNotIn("säger fullt", part("note", 0))
         # Valt kvarter utan eget kärl: de kärl man kan gå till visas var för sig.
@@ -248,6 +253,15 @@ class Web(unittest.TestCase):
         page = self.req("/")[1]
         self.assertIn("Kärlen töms av <strong>Verdis</strong>", page)
         self.assertIn("Töms varannan tisdag av Verdis.", page)
+
+    def test_other_quarters_show_free_or_full(self):
+        self.vote("fullt", "9-metall", "a")
+        page = self.req("/", Cookie="kvarter=1")[1].split('id="status-metall"')[1].split('<p class="tip">')[0]
+        rows = {int(re.search(r"Kvarter (\d+)", li)[1]): li for li in page.split("<li>")[1:]}
+        self.assertEqual(set(rows), {9, 10})
+        self.assertIn("Fullt</p>", rows[9])
+        self.assertIn("1 säger fullt", rows[9])
+        self.assertIn("Ledigt</p>", rows[10])
 
     def test_ids_are_unique(self):
         self.vote("fullt", "5-fargat-glas", "a")

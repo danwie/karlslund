@@ -68,11 +68,7 @@ def row(b, marks, now, quarter):
     """Det som syns om ett kärl innan man trycker på det. Ett bekräftat datum visas störst."""
     nxt = next_pickups(b["rule"], now, 1)
     home, qs = home_quarter(b["id"], quarter), quarters_with(b["id"])
-    if quarter:
-        where = f'<span class="where">{cap(qlist([home] if home else qs))}</span>'
-    else:  # inget kvarter valt: bara en sammanfattning
-        full = sum(is_full(b, q, marks) for q in qs)
-        where = f'<span class="count">{full} av {len(qs)} kärl fulla</span>' if full else ""
+    where = f'<span class="where">{cap(qlist([home] if home else qs))}</span>' if quarter else ""
     usual = e(cap(b["usual"]))
     if not nxt:
         return f'<span class="day"><span class="vh">Töms </span>{usual}</span>{where}'
@@ -93,15 +89,21 @@ def form(action, key, label, name, variant="outline", suffix=""):
 TIPS = '<a class="tips" href="#fullt">Fullt? Så gör du</a>'
 
 
-def space_ui(b, q, marks, lead="<span>Stämmer det inte?</span>"):
-    """För andra än den som markerade: säg emot om kärlet har blivit tömt."""
+def count_text(mark):
+    return f'<span class="count">{mark["count"]} säger fullt</span>'
+
+
+def space_ui(b, q, marks, tips=""):
+    """Raden under ett fullt kärl: hur många som har markerat, och knappen för den som ser att det är ledigt."""
     key = f"{q}-{b['id']}"
     mark = marks.get(key)
-    if not mark or mark["clears"]:
+    if not mark:
         return ""
+    if mark["clears"]:
+        return f'<p class="said">{count_text(mark)}. Tack! {cleared(b, mark)} {tips}</p>'
     if mark["plats"]:
-        return f'<p class="said">{ONE_MORE}</p>'
-    return f'<div class="space">{lead}{form("plats", key, "Markera ledigt", f"{b['name']} i kvarter {q}")}</div>'
+        return f'<p class="said">{count_text(mark)}. {ONE_MORE} {tips}</p>'
+    return f'<div class="space"><span>{count_text(mark)} {tips}</span>{form("plats", key, "Markera ledigt", f"{b['name']} i kvarter {q}")}</div>'
 
 
 ONE_MORE = "Tack! Säger en granne till att det finns plats försvinner markeringen."
@@ -117,11 +119,6 @@ def note(b, marks, quarter):
     """Remsan under ett kärl som är markerat som fullt. Utan eget kärl får varje fullt kärl en rad."""
     home = home_quarter(b["id"], quarter)
     if home:
-        mark = marks.get(f"{home}-{b['id']}")
-        if mark and mark["clears"]:
-            return f'<p class="said">Tack! {cleared(b, mark)}</p><p class="said">{TIPS}</p>'
-        if mark and mark["plats"]:
-            return space_ui(b, home, marks) + f'<p class="said">{TIPS}</p>'
         return space_ui(b, home, marks, TIPS)
     if not quarter:
         return ""
@@ -145,12 +142,17 @@ def mark_text(at, now):
     return f"{day} kl. {at:%H.%M}"
 
 
+def state(full, text=""):
+    """Ledigt eller fullt. Det är det viktigaste på raden och syns därför före knappen."""
+    return f'<p class="state {"full" if full else "free"}">{lucide("circle-alert" if full else "circle-check")}{text or ("Fullt" if full else "Ledigt")}</p>'
+
+
 def vote_ui(b, q, marks):
-    """En knapp och hur många som har tryckt. Den som har tryckt kan ångra sig, men ingen annans röst."""
+    """Status och en mindre knapp. Den som har tryckt kan ångra sig, men ingen annans röst."""
     key, name = f"{q}-{b['id']}", f"{b['name']} i kvarter {q}"
     mark = marks.get(key)
-    button = form("angra", key, "Ångra", name, "secondary") if mark and mark["clears"] else form("fullt", key, "Markera fullt", name)
-    return button + (f'<p class="votes">{mark["count"]} säger fullt</p>' if mark else "")
+    button = form("angra", key, "Ångra", name, "secondary") if mark and mark["clears"] else form("fullt", key, "Håller med" if mark else "Markera fullt", name)
+    return state(bool(mark)) + button
 
 
 def place(b, q, marks, home):
@@ -162,9 +164,12 @@ def places(b, numbers, marks, home):
 
 
 def actions(b, marks, quarter):
-    """Knappen till höger. Den visas bara när det är ett bestämt kärl, annars väljer man kärl genom att öppna raden."""
-    home = home_quarter(b["id"], quarter)
-    return vote_ui(b, home, marks) if home else ""
+    """Till höger på raden: status och knapp för det egna kärlet, annars en sammanfattning av alla."""
+    home, qs = home_quarter(b["id"], quarter), quarters_with(b["id"])
+    if home:
+        return vote_ui(b, home, marks)
+    full = sum(is_full(b, q, marks) for q in qs)
+    return state(full, f"{full} av {len(qs)} fulla" if full else "Alla lediga")
 
 
 def status(b, marks, now, quarter):
@@ -319,6 +324,7 @@ def render(store, now, notice="", quarter=None, voter=""):
 <section aria-labelledby="h-karl"><h2 id="h-karl" class="vh">Våra kärl</h2>
 <form class="pick" method="get" action="/"><label for="kvarter" class="vh">Mitt kvarter</label><select class="select" id="kvarter" name="kvarter">{options}</select><button class="btn" data-variant="outline" type="submit" id="pickbtn">Visa</button></form>
 <ul class="card list">{cards}</ul>
+<p class="who">Ledigt betyder att ingen har markerat kärlet som fullt.</p>
 <p class="who">Kärlen töms av <strong>{COLLECTOR}</strong>, på uppdrag av föreningen. Mat- och restavfall sköts av SEOM.</p></section>
 <section aria-labelledby="h-mer"><h2 id="h-mer">Mer hjälp</h2><div class="card list accordion help">
 <details id="mobila"><summary>{lucide("truck")}<span class="text"><h3>Mobila återvinningen</h3><span class="row" id="row-mobile" data-live>{mobile_row(store.tours(), now)}</span></span>{lucide("chevron-down")}</summary>
