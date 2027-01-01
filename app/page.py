@@ -36,7 +36,7 @@ def next_mobile(tours, now):
     d, t = up[0]
     short = f"{DAYS[d.weekday()][:4 if d.weekday() == 3 else 3]} {d.day} {MONTHS[d.month - 1][:3]}"
     clock = hours(t).removeprefix("kl. ")
-    return f'''<a href="#mobila"><span aria-hidden="true">Mobil återvinning {short}, {clock}</span><span class="vh">Mobila återvinningen kommer {e(fmt_date(d, now.date()))} {hours(t)}</span></a>'''
+    return f'''<a href="#mobila"><span aria-hidden="true">Mobil återvinning {short}, <span class="nowrap">{clock}</span></span><span class="vh">Mobila återvinningen kommer {e(fmt_date(d, now.date()))} {hours(t)}</span></a>'''
 
 
 def tally(votes, voter, now):
@@ -101,7 +101,7 @@ def space_ui(b, q, marks, lead="<span>Stämmer det inte?</span>"):
         return ""
     if mark["plats"]:
         return f'<p class="said">{ONE_MORE}</p>'
-    return f'<div class="space">{lead}{form("plats", key, "Det finns plats", f"{b['name']} i kvarter {q}")}</div>'
+    return f'<div class="space">{lead}{form("plats", key, "Markera ledigt", f"{b['name']} i kvarter {q}")}</div>'
 
 
 ONE_MORE = "Tack! Säger en granne till att det finns plats försvinner markeringen."
@@ -132,7 +132,7 @@ def note(b, marks, quarter):
         if not mark:
             continue
         button = form("angra", key, "Ångra", name, "secondary", "-rad") if mark["clears"] else \
-            "" if mark["plats"] else form("plats", key, "Det finns plats", name, suffix="-rad")
+            "" if mark["plats"] else form("plats", key, "Markera ledigt", name, suffix="-rad")
         more = cleared(b, mark) if mark["clears"] else ONE_MORE if mark["plats"] else ""
         out += f'<div class="space"><span><strong>Kvarter {q}:</strong> <span class="count">{mark["count"]} säger fullt</span></span>{button}</div>' + \
             (f'<p class="said">{more}</p>' if more else "")
@@ -149,7 +149,7 @@ def vote_ui(b, q, marks):
     """En knapp och hur många som har tryckt. Den som har tryckt kan ångra sig, men ingen annans röst."""
     key, name = f"{q}-{b['id']}", f"{b['name']} i kvarter {q}"
     mark = marks.get(key)
-    button = form("angra", key, "Ångra", name, "secondary") if mark and mark["clears"] else form("fullt", key, "Det är fullt", name)
+    button = form("angra", key, "Ångra", name, "secondary") if mark and mark["clears"] else form("fullt", key, "Markera fullt", name)
     return button + (f'<p class="votes">{mark["count"]} säger fullt</p>' if mark else "")
 
 

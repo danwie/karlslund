@@ -16,4 +16,4 @@ Visar när kärlen töms, om de är fulla, vad som får kastas var och när mobi
 - `/health` larmar om SEOM inte kunnat läsas på tre veckor, eller om nästa års datum saknas 30 dagar efter årets sista.
 - Ikonerna under "Mer hjälp" kommer från Lucide (ISC-licens) och ligger i `app/lucide.py`.
 - Utseendet byggs med Tailwind och Basecoat (shadcn utan React). Ändra i `ui/style.css` och kör `cd ui && npm ci && npm run build`. Resultatet, `app/static/style.css`, ska inte ändras för hand. Servern behöver varken Node eller npm.
-- Säger två personer "Det finns plats" tas alla markeringar för kärlet bort. Antalet är `NEEDED` i `app/store.py`.
+- Säger två personer "Markera ledigt" tas alla markeringar för kärlet bort. Antalet är `NEEDED` i `app/store.py`.

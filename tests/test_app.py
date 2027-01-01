@@ -370,7 +370,7 @@ class Web(unittest.TestCase):
         self.assertEqual(data["Porslin och keramik"], ["annat"])
 
     def test_header_shows_next_mobile_date(self):
-        self.assertIn("Mobil återvinning tors 14 jan, 16.30–19.30", self.req("/")[1])
+        self.assertIn("Mobil återvinning tors 14 jan, <span class=\"nowrap\">16.30–19.30</span>", self.req("/")[1])
 
     def test_items_point_to_real_bins(self):
         for name, to, bid, _ in ITEMS:
