@@ -129,7 +129,7 @@ class Web(unittest.TestCase):
         self.vote("plats", "3-plast", "c")
         page = self.vote("plats", "3-plast", "c")  # samma person räknas en gång
         self.assertIn("2 säger fullt", page)
-        self.assertIn("Säger en granne till", page)
+        self.assertIn("1 granne till behöver markera ledigt", page)
         self.assertNotIn("säger fullt", self.vote("plats", "3-plast", "d"))
         self.assertEqual(self.store.votes(), {})
 
@@ -262,6 +262,21 @@ class Web(unittest.TestCase):
         self.assertIn("Fullt</p>", rows[9])
         self.assertIn("1 säger fullt", rows[9])
         self.assertIn("Ledigt</p>", rows[10])
+
+    def test_asks_before_saving_and_says_how_many_are_left(self):
+        def button(action, page):
+            return html.unescape(re.search(rf'action="/{action}/3-plast"><button([^>]*)>', page)[1])
+        get = lambda who: self.req("/", Cookie=f"kvarter=3; rost={who * 32}")[1]
+        self.assertIn("Alla grannar ser då att kärlet är fullt", button("fullt", get("a")))
+        self.vote("fullt", "3-plast", "a")
+        self.assertNotIn("data-ask", button("angra", get("a")))
+        self.assertIn("1 granne till måste också markera ledigt", button("plats", get("b")))
+        self.assertNotIn("säger ledigt", get("b"))
+        self.vote("plats", "3-plast", "b")
+        self.assertIn("1 av 2 säger ledigt", get("c"))
+        self.assertIn("den sista som behövs", button("plats", get("c")))
+        self.vote("plats", "3-plast", "c")
+        self.assertNotIn("säger fullt", get("c"))
 
     def test_ids_are_unique(self):
         self.vote("fullt", "5-fargat-glas", "a")

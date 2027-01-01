@@ -27,7 +27,7 @@ function apply(html) {
 }
 
 async function update() {
-  if (document.hidden) return;
+  if (document.hidden || ask.open) return;
   try {
     const res = await fetch("/", { cache: "no-store" });
     if (!res.ok) throw new Error(res.status);
@@ -42,12 +42,28 @@ async function update() {
 setInterval(update, 60000);
 document.addEventListener("visibilitychange", update);
 
+// Innan en markering sparas får man veta vad den betyder. Esc, Avbryt och klick utanför rutan sparar inget.
+const ask = document.getElementById("ask");
+function confirmed(button) {
+  if (!button.dataset.ask) return Promise.resolve(true);
+  document.getElementById("ask-title").textContent = button.dataset.ask;
+  document.getElementById("ask-text").textContent = button.dataset.text;
+  document.getElementById("ask-yes").textContent = button.dataset.yes;
+  ask.returnValue = "";
+  ask.showModal();
+  return new Promise((done) => ask.addEventListener("close", () => done(ask.returnValue === "ja"), { once: true }));
+}
+document.getElementById("ask-yes").addEventListener("click", () => ask.close("ja"));
+document.getElementById("ask-no").addEventListener("click", () => ask.close());
+ask.addEventListener("click", (ev) => { if (ev.target === ask) ask.close(); });
+
 document.addEventListener("submit", async (ev) => {
   const form = ev.target;
   if (!form.closest("[data-live]")) return;
   ev.preventDefault();
   const button = form.querySelector("button");
   if (button.getAttribute("aria-disabled")) return;
+  if (!(await confirmed(button))) return;
   button.setAttribute("aria-disabled", "true");
   const name = button.dataset.name;
   const done = { fullt: `Tack! Du sa att det är fullt: ${name}.`, plats: `Tack! Du sa att det finns plats: ${name}.`, angra: `Du har ångrat dig: ${name}.` };

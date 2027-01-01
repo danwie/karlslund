@@ -8,6 +8,7 @@ from pathlib import Path
 from .content import ADDRESSES, COLLECTOR, BINS, ITEMS, LINKS, PLACES, QUARTERS, home_quarter, quarters_with
 from .scene import SCENE
 from .lucide import lucide
+from .store import NEEDED
 from .schedule import DAYS, MONTHS, TZ, clears_at, fmt_date, mark_is_active, next_pickups, relative
 
 ICS = "www.wieselberg.se/mobila-atervinningen.ics"  # neutral adress, används även av andra än boende
@@ -52,7 +53,8 @@ def tally(votes, voter, now):
         if full:
             out[key] = {"count": len(full), "latest": max(r[2] for r in full),
                         "clears": next((clears_at(rule, r[2]) for r in full if r[0] == voter), None),
-                        "plats": any(r[0] == voter for r in rows if r[1] == "plats")}
+                        "plats": any(r[0] == voter for r in rows if r[1] == "plats"),
+                        "left": NEEDED - sum(r[1] == "plats" for r in rows)}
     return out
 
 
@@ -80,10 +82,26 @@ def short_date(d, today):
     return near or f"{DAYS[d.weekday()]} {d.day} {MONTHS[d.month - 1][:3]}"
 
 
-def form(action, key, label, name, variant="outline", suffix=""):
+def people(n):
+    return "1 granne" if n == 1 else f"{n} grannar"
+
+
+def question(action, name, left):
+    """Frågan man får innan en markering sparas: (rubrik, text, ja-knapp). left = hur många som måste markera ledigt."""
+    if action == "fullt":
+        return (f"Markera {name} som fullt?", "Alla grannar ser då att kärlet är fullt. Ingen ser vem som har markerat, och du kan ångra dig.", "Ja, markera fullt")
+    if left <= 1:
+        text = "Din markering är den sista som behövs. Kärlet visas då som ledigt för alla grannar."
+    else:
+        text = f"Alla grannar kan se din markering. {cap(people(left - 1))} till måste också markera ledigt innan kärlet visas som ledigt."
+    return (f"Markera {name} som ledigt?", text, "Ja, markera ledigt")
+
+
+def form(action, key, label, name, variant="outline", suffix="", left=NEEDED):
     """Knapp som skickar en uppgift om ett bestämt kärl. Skärmläsare får höra vilket."""
     prefix = "plats" if action == "plats" else "btn"
-    return f"""<form method="post" action="/{action}/{key}"><button class="btn" data-variant="{variant}" data-size="sm" id="{prefix}-{key}{suffix}" type="submit" data-name="{e(name)}">{label}<span class="vh">: {e(name)}</span></button></form>"""
+    ask = "" if action == "angra" else "".join(f' data-{k}="{e(v)}"' for k, v in zip(("ask", "text", "yes"), question(action, name, left)))
+    return f"""<form method="post" action="/{action}/{key}"><button class="btn" data-variant="{variant}" data-size="sm" id="{prefix}-{key}{suffix}" type="submit" data-name="{e(name)}"{ask}>{label}<span class="vh">: {e(name)}</span></button></form>"""
 
 
 TIPS = '<a class="tips" href="#fullt">Fullt? Så gör du</a>'
@@ -102,11 +120,18 @@ def space_ui(b, q, marks, tips=""):
     if mark["clears"]:
         return f'<p class="said">{count_text(mark)}. Tack! {cleared(b, mark)} {tips}</p>'
     if mark["plats"]:
-        return f'<p class="said">{count_text(mark)}. {ONE_MORE} {tips}</p>'
-    return f'<div class="space"><span>{count_text(mark)} {tips}</span>{form("plats", key, "Markera ledigt", f"{b['name']} i kvarter {q}")}</div>'
+        return f'<p class="said">{count_text(mark)}. {waiting(mark)} {tips}</p>'
+    return f'<div class="space"><span>{count_text(mark)}{free_text(mark)} {tips}</span>{form("plats", key, "Markera ledigt", f"{b['name']} i kvarter {q}", left=mark["left"])}</div>'
 
 
-ONE_MORE = "Tack! Säger en granne till att det finns plats försvinner markeringen."
+def waiting(mark):
+    return f"Tack! {cap(people(mark['left']))} till behöver markera ledigt innan kärlet visas som ledigt."
+
+
+def free_text(mark):
+    """Syns när någon har markerat ledigt men det inte räcker än."""
+    said = NEEDED - mark["left"]
+    return f'<span class="freed">{said} av {NEEDED} säger ledigt</span>' if said else ""
 
 
 def cleared(b, mark):
@@ -129,9 +154,9 @@ def note(b, marks, quarter):
         if not mark:
             continue
         button = form("angra", key, "Ångra", name, "secondary", "-rad") if mark["clears"] else \
-            "" if mark["plats"] else form("plats", key, "Markera ledigt", name, suffix="-rad")
-        more = cleared(b, mark) if mark["clears"] else ONE_MORE if mark["plats"] else ""
-        out += f'<div class="space"><span><strong>Kvarter {q}:</strong> <span class="count">{mark["count"]} säger fullt</span></span>{button}</div>' + \
+            "" if mark["plats"] else form("plats", key, "Markera ledigt", name, suffix="-rad", left=mark["left"])
+        more = cleared(b, mark) if mark["clears"] else waiting(mark) if mark["plats"] else ""
+        out += f'<div class="space"><span><strong>Kvarter {q}:</strong> <span class="count">{mark["count"]} säger fullt</span>{"" if mark["plats"] else free_text(mark)}</span>{button}</div>' + \
             (f'<p class="said">{more}</p>' if more else "")
     return out + (f'<p class="said">{TIPS}</p>' if out else "")
 
@@ -320,6 +345,8 @@ def render(store, now, notice="", quarter=None, voter=""):
 <p id="next" data-live>{next_mobile(store.tours(), now)}</p></div></header>
 {SCENE}
 <p id="msg" role="status">{e(notice)}</p>
+<dialog id="ask" aria-labelledby="ask-title" aria-describedby="ask-text"><h2 id="ask-title"></h2><p id="ask-text"></p>
+<div class="answers"><button class="btn" type="button" id="ask-yes"></button><button class="btn" data-variant="outline" type="button" id="ask-no">Avbryt</button></div></dialog>
 <main id="innehall" tabindex="-1">
 <section aria-labelledby="h-karl"><h2 id="h-karl" class="vh">Våra kärl</h2>
 <form class="pick" method="get" action="/"><label for="kvarter" class="vh">Mitt kvarter</label><select class="select" id="kvarter" name="kvarter">{options}</select><button class="btn" data-variant="outline" type="submit" id="pickbtn">Visa</button></form>
@@ -380,6 +407,6 @@ def render(store, now, notice="", quarter=None, voter=""):
 </main>
 <footer><h2>Om markeringarna</h2>
 <p>Det är vi grannar som markerar när ett kärl är fullt. Ingen kan se vem som har gjort det.</p>
-<p>Du kan ångra din egen markering. Säger två grannar att det finns plats försvinner alla markeringar för kärlet. Annars försvinner de av sig själva på tömningsdagen, eller efter 14 dagar om vi inte vet dagen.</p>
+<p>Du kan ångra din egen markering. Markerar två grannar ledigt försvinner alla markeringar för kärlet. Annars försvinner de av sig själva på tömningsdagen, eller efter 14 dagar om vi inte vet dagen.</p>
 <p>Om sopbilen är försenad syns det inte här.</p></footer>
 </body></html>"""
