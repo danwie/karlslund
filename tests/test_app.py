@@ -222,6 +222,33 @@ class Web(unittest.TestCase):
                     self.assertNotIn((street.split(",")[0], n), seen)
                     seen[street.split(",")[0], n] = q
 
+    def test_full_bin_links_to_what_to_do(self):
+        link = 'href="#fullt">Fullt? Så gör du</a>'
+        def get(part, q, who=""):
+            page = self.req("/", Cookie=f"kvarter={q}; rost={who * 32}")[1]
+            self.assertIn('<details id="fullt">', page)
+            return page.split(f'id="{part}-fargat-glas"')[1].split("</li>\n" if part == "note" else '<p class="tip">')[0]
+        self.assertNotIn(link, get("note", 5))
+        self.assertNotIn(link, get("status", 0))
+        self.vote("fullt", "5-fargat-glas", "a")
+        for q, who in ((5, ""), (5, "a"), (3, ""), (3, "a")):
+            self.assertEqual(get("note", q, who).split('class="accordion')[0].count(link), 1)
+        self.assertIn(link, get("status", 0))
+        self.vote("plats", "5-fargat-glas", "b")
+        self.assertIn(link, get("note", 5, "b"))
+
+    def test_notice_until_every_bin_has_a_schedule(self):
+        from unittest.mock import patch
+        from app import page as p
+        self.assertIn("Sidan är inte helt klar", self.req("/")[1])
+        with patch.object(p, "BINS", [{**b, "rule": {"type": "odd_weeks", "weekday": 1}} for b in p.BINS]):
+            self.assertNotIn("Sidan är inte helt klar", self.req("/")[1])
+
+    def test_says_who_empties_the_bins(self):
+        page = self.req("/")[1]
+        self.assertIn("Kärlen töms av <strong>Verdis</strong>", page)
+        self.assertIn("Töms varannan tisdag av Verdis.", page)
+
     def test_ids_are_unique(self):
         self.vote("fullt", "5-fargat-glas", "a")
         for q in range(11):
@@ -331,6 +358,16 @@ class Web(unittest.TestCase):
         data = json.loads(html.unescape(page.split('data-questions="')[1].split('"')[0]))
         self.assertEqual([(q["item"], q["to"], q["bin"]) for q in data], [(n, to, b) for n, to, b, _ in ITEMS])
         self.assertEqual({q["bin"] for q in data if q["bin"]}, set(BIN_BY_ID))
+
+    def test_game_always_offers_the_right_answer(self):
+        page = self.req("/spel")[1]
+        data = {q["item"]: q["ok"] for q in json.loads(html.unescape(page.split('data-questions="')[1].split('"')[0]))}
+        buttons = set(re.findall(r'data-bin="([^"]+)"', page))
+        self.assertEqual({key for ok in data.values() for key in ok}, buttons)
+        self.assertEqual(data["Matrester"], ["mat"])
+        self.assertEqual(data["Blöja"], ["rest"])
+        self.assertEqual(data["Diskborste"], ["rest", "annat"])
+        self.assertEqual(data["Porslin och keramik"], ["annat"])
 
     def test_header_shows_next_mobile_date(self):
         self.assertIn("Mobil återvinning tors 14 jan, 16.30–19.30", self.req("/")[1])

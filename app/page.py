@@ -5,7 +5,7 @@ from hashlib import sha256
 from html import escape as e
 from pathlib import Path
 
-from .content import ADDRESSES, BINS, ITEMS, LINKS, PLACES, QUARTERS, home_quarter, quarters_with
+from .content import ADDRESSES, COLLECTOR, BINS, ITEMS, LINKS, PLACES, QUARTERS, home_quarter, quarters_with
 from .scene import SCENE
 from .lucide import lucide
 from .schedule import DAYS, MONTHS, TZ, clears_at, fmt_date, mark_is_active, next_pickups, relative
@@ -90,7 +90,10 @@ def form(action, key, label, name, variant="outline", suffix=""):
     return f"""<form method="post" action="/{action}/{key}"><button class="btn" data-variant="{variant}" data-size="sm" id="{prefix}-{key}{suffix}" type="submit" data-name="{e(name)}">{label}<span class="vh">: {e(name)}</span></button></form>"""
 
 
-def space_ui(b, q, marks):
+TIPS = '<a class="tips" href="#fullt">Fullt? Så gör du</a>'
+
+
+def space_ui(b, q, marks, lead="<span>Stämmer det inte?</span>"):
     """För andra än den som markerade: säg emot om kärlet har blivit tömt."""
     key = f"{q}-{b['id']}"
     mark = marks.get(key)
@@ -98,7 +101,7 @@ def space_ui(b, q, marks):
         return ""
     if mark["plats"]:
         return f'<p class="said">{ONE_MORE}</p>'
-    return f'<div class="space"><span>Stämmer det inte?</span>{form("plats", key, "Det finns plats", f"{b['name']} i kvarter {q}")}</div>'
+    return f'<div class="space">{lead}{form("plats", key, "Det finns plats", f"{b['name']} i kvarter {q}")}</div>'
 
 
 ONE_MORE = "Tack! Säger en granne till att det finns plats försvinner markeringen."
@@ -116,8 +119,10 @@ def note(b, marks, quarter):
     if home:
         mark = marks.get(f"{home}-{b['id']}")
         if mark and mark["clears"]:
-            return f'<p class="said">Tack! {cleared(b, mark)} Är det tömt redan nu? Tryck på Ångra.</p>'
-        return space_ui(b, home, marks)
+            return f'<p class="said">Tack! {cleared(b, mark)}</p><p class="said">{TIPS}</p>'
+        if mark and mark["plats"]:
+            return space_ui(b, home, marks) + f'<p class="said">{TIPS}</p>'
+        return space_ui(b, home, marks, TIPS)
     if not quarter:
         return ""
     out = ""
@@ -131,7 +136,7 @@ def note(b, marks, quarter):
         more = cleared(b, mark) if mark["clears"] else ONE_MORE if mark["plats"] else ""
         out += f'<div class="space"><span><strong>Kvarter {q}:</strong> <span class="count">{mark["count"]} säger fullt</span></span>{button}</div>' + \
             (f'<p class="said">{more}</p>' if more else "")
-    return out
+    return out + (f'<p class="said">{TIPS}</p>' if out else "")
 
 
 def mark_text(at, now):
@@ -172,13 +177,14 @@ def status(b, marks, now, quarter):
         out += f'<p>Fullt enligt uppgift {e(mark_text(latest, now))}.{other} <a href="#fullt">Fler tips</a></p>'
     if b["rule"]:
         nxt, after = next_pickups(b["rule"], now, 2)
-        out += f"<p>Töms {relative(nxt, now.date())}. Därefter {e(fmt_date(after, now.date()))}.</p>"
+        out += f"<p>Töms {relative(nxt, now.date())} av {COLLECTOR}. Därefter {e(fmt_date(after, now.date()))}.</p>"
     else:
-        out += "<p>Vi har inget bekräftat datum för nästa tömning.</p>"
+        out += f"<p>Töms {b['usual']} av {COLLECTOR}. Vi har inget bekräftat datum för nästa tömning.</p>"
     if quarter and not home:
         out += "<p>Ditt kvarter har inget eget kärl för det här. Gå till det närmaste.</p>"
     if not home:
-        return places(b, qs, marks, home) + out
+        tips = f"<p>{TIPS}</p>" if any(is_full(b, q, marks) for q in qs) else ""
+        return places(b, qs, marks, home) + tips + out
     others = places(b, [q for q in qs if q != home], marks, home)
     return out + f'<details class="others"><summary>Kärl i andra kvarter{lucide("chevron-down")}</summary>{others}</details>'
 
@@ -257,20 +263,38 @@ def head(title, script):
 <script src="/static/{script}?v={VERSION}" defer></script></head>"""
 
 
+def answers(to, bin_id):
+    """Vilka knappar i spelet som är rätt. En del saker får lämnas på två sätt."""
+    if bin_id:
+        return [bin_id]
+    if to.startswith("Matavfall"):
+        return ["mat"]
+    if to.startswith("Restavfall"):
+        return ["rest", "annat"] if "återvinningscentral" in to else ["rest"]
+    return ["annat"]
+
+
 def game():
     """Sorteringsspelet. Frågorna är samma lista som i "Vad ska var?", så att svaren aldrig säger emot sidan."""
     tips = {b["id"]: b["tip"] for b in BINS}
-    questions = json.dumps([{"item": n, "bin": bid, "to": to, "why": tips.get(bid, "")} for n, to, bid, _ in ITEMS], ensure_ascii=False)
+    questions = json.dumps([{"item": n, "bin": bid, "to": to, "why": tips.get(bid, ""), "ok": answers(to, bid)} for n, to, bid, _ in ITEMS], ensure_ascii=False)
     buttons = "".join(f'<button class="btn" data-variant="outline" type="button" data-bin="{b["id"]}" data-name="{e(b["name"])}">{icon(b["id"])}<span>{e(b["name"])}</span></button>' for b in BINS)
+    others = "".join(f'<button class="btn" data-variant="outline" type="button" data-bin="{key}"><span class="tile {key}" aria-hidden="true">{lucide(name)}</span><span>{label}</span></button>'
+                     for key, name, label in (("mat", "apple", "Matavfall"), ("rest", "trash-2", "Restavfall"), ("annat", "truck", 'Någon annanstans <small>Återvinningscentral, mobila återvinningen, butik …</small>')))
     return head("Sorteringsspelet – Återvinning i Karlslund", "game.js") + f"""<body class="play">
 <header class="top"><div><h1>Sorteringsspelet</h1><p><a href="/">Tillbaka till kärlen</a></p></div></header>
 <main><noscript><p class="card panel">Spelet behöver JavaScript. Du hittar alla svar under <a href="/#sortera">Vad ska var?</a></p></noscript>
 <div class="card panel" id="game" data-questions="{e(questions)}" hidden>
+<div id="progress" aria-hidden="true"></div>
 <div id="ask"><p id="count"></p><h2 id="item" tabindex="-1"></h2><p>Var ska det?</p>
-<div class="choices">{buttons}<button class="btn" data-variant="outline" type="button" data-bin="" data-name="Inte i kärlen"><span class="none" aria-hidden="true">{lucide("x")}</span><span>Inte i de här kärlen</span></button></div></div>
-<div id="answer" hidden><h2 id="verdict" tabindex="-1"></h2><div id="right"></div><p id="why"></p><button class="btn" type="button" id="go">Nästa</button></div>
-<div id="done" hidden><h2 id="score" tabindex="-1"></h2><p id="cheer"></p><ul id="missed"></ul><button class="btn" type="button" id="again">Spela igen</button><p><a href="/">Tillbaka till kärlen</a></p></div>
+<div class="choices">{buttons}{others}</div></div>
+<div id="answer" hidden><h2 id="verdict" tabindex="-1"></h2><div id="right"></div><p id="why"></p><p id="streak"></p><button class="btn" type="button" id="go">Nästa</button></div>
+<div id="done" hidden><h2 id="score" tabindex="-1"></h2><p id="best"></p><p id="cheer"></p><ul id="missed"></ul><button class="btn" type="button" id="again">Spela igen</button><p><a href="/">Tillbaka till kärlen</a></p></div>
 </div></main></body></html>"""
+
+
+# Visas tills alla kärl har ett bekräftat schema i content.py och försvinner sedan av sig själv.
+NOTICE = '<aside class="notice" aria-label="Om sidan"><p><strong>Sidan är inte helt klar.</strong> Några tömningsdatum saknas. Vi har frågat SEOM och Verdis.</p></aside>\n'
 
 
 def render(store, now, notice="", quarter=None, voter=""):
@@ -287,20 +311,21 @@ def render(store, now, notice="", quarter=None, voter=""):
         for n, to, bid, w in ITEMS)
     return head("Återvinning i Karlslund", "app.js") + f"""<body>
 <a class="skip" href="#innehall">Hoppa till innehållet</a>
-<header class="top"><div><h1>Återvinning i Karlslund</h1>
+{NOTICE if any(not b["rule"] for b in BINS) else ""}<header class="top"><div><h1>Återvinning i Karlslund</h1>
 <p id="next" data-live>{next_mobile(store.tours(), now)}</p></div></header>
 {SCENE}
 <p id="msg" role="status">{e(notice)}</p>
 <main id="innehall" tabindex="-1">
 <section aria-labelledby="h-karl"><h2 id="h-karl" class="vh">Våra kärl</h2>
 <form class="pick" method="get" action="/"><label for="kvarter" class="vh">Mitt kvarter</label><select class="select" id="kvarter" name="kvarter">{options}</select><button class="btn" data-variant="outline" type="submit" id="pickbtn">Visa</button></form>
-<ul class="card list">{cards}</ul></section>
+<ul class="card list">{cards}</ul>
+<p class="who">Kärlen töms av <strong>{COLLECTOR}</strong>, på uppdrag av föreningen. Mat- och restavfall sköts av SEOM.</p></section>
 <section aria-labelledby="h-mer"><h2 id="h-mer">Mer hjälp</h2><div class="card list accordion help">
 <details id="mobila"><summary>{lucide("truck")}<span class="text"><h3>Mobila återvinningen</h3><span class="row" id="row-mobile" data-live>{mobile_row(store.tours(), now)}</span></span>{lucide("chevron-down")}</summary>
 <div class="inside"><div id="mobile" data-live>{mobile(store.tours(), store.checked(), now)}</div>
 <h4 class="yes">{lucide("circle-check")}Ta med hit</h4><ul class="yes"><li>Trasiga småmöbler, porslin och saker av hårdplast</li><li>Elsaker, högst stora som en mikrovågsugn</li><li>Färg, kemikalier, lampor och batterier</li><li>Wellpapp, textilier och lite trädgårdsavfall</li><li>Hela saker till återbruk</li></ul>
 <h4 class="no">{lucide("circle-x")}Inte hit</h4><ul class="no"><li>Förpackningar<span class="to">Våra kärl eller återvinningsstation</span></li><li>Vitvaror<span class="to">SEOM hämtar. Beställ hos SEOM</span></li><li>Däck, gips och impregnerat trä<span class="to">Fråga Sörab</span></li></ul></div></details>
-<a class="link-row" href="/spel">{lucide("gamepad-2")}<span class="text"><strong>Sorteringsspelet</strong><span class="go">Spela och lär dig vad som ska var</span></span>{lucide("arrow-right")}</a>
+<a class="link-row" href="/spel">{lucide("gamepad-2")}<span class="text"><strong>Sorteringsspelet</strong><span class="go">Lär dig vad som ska var</span></span>{lucide("arrow-right")}</a>
 <details id="app"><summary>{lucide("smartphone")}<span class="text"><h3>Spara sidan på mobilen</h3></span>{lucide("chevron-down")}</summary><div class="inside">
 <p>Lägg sidan bland dina appar, så öppnar du den med ett tryck. Du behöver inte ladda ned något från en appbutik.</p>
 <button class="btn" type="button" id="install" hidden>Lägg till på mobilen</button>

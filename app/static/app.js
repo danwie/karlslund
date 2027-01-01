@@ -1,10 +1,12 @@
 // Förbättrar sidan: uppdaterar varje minut, markerar utan omladdning och söker i listan.
 const msg = document.getElementById("msg");
 let hide;
-function say(text) {
+// quiet: resultatet syns redan i raden, så meddelandet behövs bara för skärmläsare.
+function say(text, quiet = false) {
+  msg.classList.toggle("vh", quiet);
   msg.textContent = text;
   clearTimeout(hide);
-  hide = setTimeout(() => { if (!msg.dataset.offline) msg.textContent = ""; }, 10000);
+  hide = setTimeout(() => { if (!msg.dataset.offline) msg.textContent = ""; }, 6000);
 }
 
 function apply(html) {
@@ -32,6 +34,7 @@ async function update() {
     apply(await res.text());
     if (msg.dataset.offline) { msg.textContent = ""; delete msg.dataset.offline; }
   } catch {
+    msg.classList.remove("vh");
     msg.textContent = "Sidan kunde inte uppdateras. Uppgifterna kan vara gamla.";
     msg.dataset.offline = "1";
   }
@@ -52,7 +55,8 @@ document.addEventListener("submit", async (ev) => {
     const res = await fetch(form.action, { method: "POST" });
     if (!res.ok) throw new Error(res.status);
     apply(await res.text());
-    say(done[form.action.split("/").at(-2)]);
+    const action = form.action.split("/").at(-2);
+    say(done[action], action !== "angra");
   } catch {
     say("Det gick inte att spara. Försök igen om en stund.");
   }

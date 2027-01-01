@@ -4,6 +4,9 @@ Sorteringsråden följer Sörabs sorteringsguide (sorab.se/sorteringsguiden), l�
 Korkar: Sörab "Frågor och svar" och "Nu ska plastkorkarna sitta fast", samt sopor.nu 2024-05-03.
 Att det finns ett kärl för tidningar och returpapper står i föreningens trivselregler, april 2026.
 """
+# Vem som tömmer förpackningskärlen, enligt föreningens brev i september 2026. NÅS tar över under våren 2027 (seom.se).
+COLLECTOR = "Verdis"
+
 # rule är None tills vi har ett bekräftat datum. Då visas texten i "usual" i stället för ett datum.
 # Bekräftat datum läggs in så här: {"type": "interval", "anchor": date(2027, 1, 12), "days": 14}
 
@@ -103,10 +106,12 @@ REST = "Restavfall (gröna kärlet)"
 PANT = "Panta i butik"
 # (sak, vart den ska, kärl-id eller None, extra sökord)
 ITEMS = [
+    ("Bananskal", "Matavfall (bruna kärlet)", None, "fruktskal kompost"),
     ("Barnmatsburk av glas", "Ofärgat glas", "ofargat-glas", ""),
     ("Batterier", "Mobila återvinningen eller butik", None, "batteri"),
     ("Blomkruka av plast", AVC, None, "kruka hårdplast"),
     ("Blöja", REST, None, ""),
+    ("Bröd", "Matavfall (bruna kärlet)", None, "brödrester kompost"),
     ("Bubbelplast", "Plast", "plast", ""),
     ("CD-fodral", AVC, None, "skiva hårdplast"),
     ("Chipspåse", "Plast", "plast", "godispåse"),
@@ -124,7 +129,9 @@ ITEMS = [
     ("Hink, stor", AVC, None, "hårdplast balja"),
     ("Hushållspapper", REST, None, "torkpapper"),
     ("Juicekartong", "Papp", "papper", "tetra"),
+    ("Kaffefilter och kaffesump", "Matavfall (bruna kärlet)", None, "kompost"),
     ("Kapsyl av metall", "Metall", "metall", ""),
+    ("Kattsand", REST, None, ""),
     ("Kaviartub", "Metall", "metall", "tub"),
     ("Kläder, hela och rena", "Återbruk", None, "textil tyg lakan"),
     ("Kläder, trasiga eller smutsiga", "Restavfall, eller återvinningscentral", None, "textil tyg strumpor underkläder"),
@@ -141,23 +148,30 @@ ITEMS = [
     ("Paketkartong, liten", "Papp", "papper", "papp wellpapp näthandel låda"),
     ("Paketkartong, stor", AVC, None, "papp wellpapp näthandel låda tv möbel"),
     ("Papperskasse", "Papp", "papper", "påse"),
+    ("Penna", REST, None, "bläckpenna blyertspenna"),
     ("Pizzakartong, ren", "Papp", "papper", ""),
     ("Plastpåse", "Plast", "plast", "kasse mjukplast"),
+    ("Plåster", REST, None, ""),
     ("Porslin och keramik", AVC, None, "tallrik mugg kopp"),
     ("Presentpapper", "Papp", "papper", "julklapp omslag"),
+    ("Räkskal", "Matavfall (bruna kärlet)", None, "skaldjur kompost"),
     ("Schampoflaska", "Plast", "plast", "hårdplast duschkräm tvål"),
     ("Servett", REST, None, ""),
     ("Stekpanna", AVC, None, "kastrull metall"),
     ("Syltburk av glas", "Ofärgat glas", "ofargat-glas", "burk"),
     ("Tandborste", REST, None, ""),
     ("Tandkrämstub av plast", "Plast", "plast", "tub"),
-    ("Tidningar och reklam", NEWS, None, "broschyr magasin papper"),
     ("Telefon, laddare och ljusslinga", "Elavfall: återvinningscentral, mobila återvinningen eller butik", None, "elektronik mobil sladd"),
+    ("Tepåse", "Matavfall (bruna kärlet)", None, "kompost"),
+    ("Tidningar och reklam", NEWS, None, "broschyr magasin papper"),
     ("Toalettrulle", "Papp", "papper", "hushållsrulle papprulle"),
+    ("Tuggummi", REST, None, ""),
     ("Tvättmedelsflaska", "Plast", "plast", "hårdplast diskmedel"),
-    ("Vitvaror", "SEOM hämtar. Beställ hos SEOM", None, "kylskåp frys tvättmaskin spis torktumlare"),
     ("Vinflaska, färgad", "Färgat glas", "fargat-glas", "flaska grön brun"),
     ("Vinflaska, ofärgad", "Ofärgat glas", "ofargat-glas", "flaska"),
+    ("Vitvaror", "SEOM hämtar. Beställ hos SEOM", None, "kylskåp frys tvättmaskin spis torktumlare"),
+    ("Äggkartong", "Papp", "papper", ""),
+    ("Äggskal", "Matavfall (bruna kärlet)", None, "ägg kompost"),
 ]
 
 LINKS = {
