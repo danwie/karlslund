@@ -113,7 +113,12 @@ main > section > h2 { color: var(--on-page); margin-bottom: .6rem; }
 .btn { text-decoration: none; font-size: .9rem; font-weight: 600; transition-property: color, background-color, border-color; }
 .btn:not([data-size]) { height: auto; min-height: 2.6rem; padding: .4rem 1rem; white-space: normal; text-align: center; }
 .btn[data-size="sm"] { height: 2.3rem; padding-inline: .3rem; font-size: .9rem; }
-.btn[data-variant="outline"] { border-color: var(--input); color: var(--primary); }
+/* Basecoats outline är vit på vitt kort. Ton, grön ram och tjockare underkant gör att det syns att man kan trycka. */
+.btn[data-variant="outline"] { background: var(--secondary); color: var(--secondary-foreground); border: 1px solid var(--primary); border-bottom-width: 3px; }
+.btn[data-variant="outline"]:hover { background: color-mix(in oklab, var(--primary) 22%, var(--card)); }
+.note .btn[data-variant="outline"]:not(:hover) { background: var(--card); }
+button:not(:disabled, [aria-disabled]), .btn:not([aria-disabled]), summary, select { cursor: pointer; }
+.btn:not([aria-disabled]):active { transform: translateY(2px); }
 .btn[aria-disabled] { opacity: .6; }
 .votes { font-size: .85rem; font-weight: 700; line-height: 1.3; text-align: center; color: var(--destructive); }
 .vote { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; }
