@@ -84,7 +84,8 @@ main > section > h2 { color: var(--on-page); margin-bottom: .6rem; }
 .accordion > details > summary::-webkit-details-marker { display: none; }
 .accordion > details > summary:hover, a.link-row:hover { background: var(--muted); text-decoration: none; }
 .accordion > details > summary:focus-visible, a.link-row:focus-visible { outline-offset: -4px; box-shadow: none; }
-.accordion > details > summary > .lucide:last-child { width: 1.3rem; height: 1.3rem; }
+/* Understruket är länk, ram är knapp och pil i cirkel går att öppna. */
+.accordion > details > summary > .lucide:last-child, .bin h3 .lucide { color: var(--primary); background: var(--secondary); border-radius: 50%; padding: .1rem; stroke-width: 2.5; } .accordion > details > summary > .lucide:last-child { width: 1.5rem; height: 1.5rem; }
 .accordion > details > .inside { padding: .2rem 1rem 1.1rem; font-size: 1rem; }
 .help > * > .lucide:first-child, .help summary > .lucide:first-child { color: var(--primary); }
 .text { flex: 1; min-width: 0; }
@@ -101,7 +102,7 @@ main > section > h2 { color: var(--on-page); margin-bottom: .6rem; }
 .bin { position: relative; scroll-margin-top: 1rem; }
 .accordion.bin > details > summary { padding: .2rem 6.5rem .2rem .6rem; gap: .6rem; min-height: 4rem; }
 .bin h3 { font-size: 1.1rem; white-space: nowrap; display: flex; align-items: center; gap: .15rem; }
-.bin h3 .lucide { width: 1.1rem; height: 1.1rem; color: var(--muted-foreground); transition: rotate .15s; }
+.bin h3 .lucide { width: 1.2rem; height: 1.2rem; transition: rotate .15s; }
 .bin > details[open] h3 .lucide { rotate: 180deg; }
 .bin .row { line-height: 1.2; } .where, .usual { font-size: .8rem; }
 .day { color: var(--card-foreground); font-size: .9rem; } .date { color: var(--card-foreground); font-size: 1rem; font-weight: 600; white-space: nowrap; }
@@ -124,10 +125,10 @@ main > section > h2 { color: var(--on-page); margin-bottom: .6rem; }
 .pick .select, .map a { border: 1px solid var(--primary); border-bottom-width: 3px; }
 @media (hover: hover) {
   .btn:hover { background: color-mix(in oklab, var(--primary) 85%, var(--card)); }
-  .btn[data-variant="outline"]:hover, .btn[data-variant="secondary"]:hover, .pick .select:hover, .map a:not([aria-current]):hover { background-color: color-mix(in oklab, var(--primary) 22%, var(--card)); }
+  .btn[data-variant="outline"]:hover, .btn[data-variant="secondary"]:hover, .pick .select:hover, .others > summary:hover, .map a:not([aria-current]):hover { background-color: color-mix(in oklab, var(--primary) 22%, var(--card)); }
 }
 button:not(:disabled, [aria-disabled]), .btn:not([aria-disabled]), summary, select { cursor: pointer; }
-.tips { display: inline-block; padding-block: .25rem; font-weight: 600; } .note .tips { color: inherit; } .said + .said:has(.tips) { padding-top: 0 !important; }
+.tips { display: inline-block; padding-block: .25rem; font-weight: 600; } .said + .said:has(.tips) { padding-top: 0 !important; }
 .btn:not([aria-disabled]):active { transform: translateY(2px); }
 .btn[aria-disabled] { opacity: .6; }
 .state { display: flex; align-items: center; justify-content: center; gap: .2rem; font-size: .95rem; font-weight: 700; line-height: 1.25; white-space: nowrap; } .state .lucide { width: 1.05rem; height: 1.05rem; stroke-width: 2.5; }
@@ -138,7 +139,7 @@ button:not(:disabled, [aria-disabled]), .btn:not([aria-disabled]), summary, sele
 .vote { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; }
 .places { margin: .6rem 0 1rem; }
 .places li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem .4rem; border-top: 1px solid var(--border); padding: .6rem 0; }
-.others { margin: .5rem 0 1rem; } .others > summary { display: flex; align-items: center; gap: .3rem; list-style: none; cursor: pointer; padding: .55rem 0; font-size: .9rem; font-weight: 600; }
+.others { margin: .5rem 0 1rem; } .others > summary { display: flex; align-items: center; justify-content: space-between; gap: .5rem; list-style: none; padding: .45rem .8rem; font-size: .9rem; font-weight: 600; background: var(--secondary); color: var(--secondary-foreground); border: 1px solid var(--primary); border-bottom-width: 3px; border-radius: var(--radius); }
 .others > summary::-webkit-details-marker { display: none; } .others[open] > summary .lucide { rotate: 180deg; }
 .inside p + p { margin-top: .5rem; }
 h4.yes, h4.no { display: flex; align-items: center; gap: .4rem; } h4.yes .lucide { color: var(--yes); } h4.no .lucide { color: var(--destructive); }
