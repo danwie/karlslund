@@ -73,7 +73,7 @@ def row(b, marks, now, quarter):
     where = f'<span class="where">{cap(qlist([home] if home else qs))}</span>' if quarter else ""
     usual = e(cap(b["usual"]))
     if not nxt:
-        return f'<span class="day"><span class="vh">Töms </span>{usual}</span>{where}'
+        return f'<span class="day">Töms {e(b["usual"])}{" · " + where if where else ""}</span>'
     return f'<span class="date"><span class="vh">Töms </span>{e(cap(short_date(nxt[0], now.date())))}</span><span class="usual">{usual}</span>{where}'
 
 
